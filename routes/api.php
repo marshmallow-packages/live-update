@@ -1,40 +1,19 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Laravel\Nova\Http\Requests\NovaRequest;
+use Marshmallow\LiveUpdate\Http\Controllers\LiveUpdateController;
 
 /*
 |--------------------------------------------------------------------------
-| Tool API Routes
+| Field API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you may register API routes for your tool. These routes
-| are loaded by the ServiceProvider of your tool. They are protected
-| by your tool's "Authorize" middleware by default. Now, go build!
+| These routes are loaded by the FieldServiceProvider. They are registered
+| behind Nova's authentication and the `viewNova` gate. The controller
+| authorizes every request against the resource and its field definitions.
 |
 */
 
-Route::post('/update/{resource}', 'Marshmallow\LiveUpdate\Http\Controllers\LiveUpdateController@update');
-
-Route::post('/run-action/{resource}/{resourceId}', 'Marshmallow\LiveUpdate\Http\Controllers\LiveUpdateController@runCopyableAction');
-Route::post('/listen/{resource}/{resourceId}', function ($resource, $resourceId, NovaRequest $request) {
-    $resourceClass = $request->resource();
-    $resource = new $resourceClass();
-
-    $field = collect($resource->fields($request))->filter(function ($field) use ($request) {
-        return $field->attribute == $request->attribute;
-    })->first();
-
-    $callback = $field ? $field->listnerCallback : null;
-    if (!$callback) {
-        return response()->json([
-            'value' => null,
-        ]);
-    }
-
-    $model = $request->model()->findOrFail($resourceId);
-
-    return response()->json([
-        'value' => $callback($request->value, $request->attribute, $model, $request),
-    ]);
-});
+Route::post('/update/{resource}', [LiveUpdateController::class, 'update']);
+Route::post('/run-action/{resource}/{resourceId}', [LiveUpdateController::class, 'runCopyableAction']);
+Route::post('/listen/{resource}/{resourceId}', [LiveUpdateController::class, 'listen']);
