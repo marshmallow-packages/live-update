@@ -1,18 +1,18 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Marshmallow\LiveUpdate\Http\Controllers\LiveUpdateController;
 
 /*
 |--------------------------------------------------------------------------
-| Tool API Routes
+| Field API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you may register API routes for your tool. These routes
-| are loaded by the ServiceProvider of your tool. They are protected
-| by your tool's "Authorize" middleware by default. Now, go build!
+| These routes are loaded by the FieldServiceProvider. They are registered
+| behind Nova's authentication and the `viewNova` gate. The controller
+| authorizes every request against the resource and its field definitions.
 |
 */
 
-Route::post('/update/{resource}', 'Marshmallow\LiveUpdate\Http\Controllers\LiveUpdateController@update');
-
-Route::post('/run-action/{resource}/{resourceId}', 'Marshmallow\LiveUpdate\Http\Controllers\LiveUpdateController@runCopyableAction');
+Route::post('/update/{resource}', [LiveUpdateController::class, 'update']);
+Route::post('/run-action/{resource}/{resourceId}', [LiveUpdateController::class, 'runCopyableAction']);
